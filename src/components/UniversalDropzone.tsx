@@ -135,6 +135,9 @@ export function UniversalDropzone({ onLaunchToolWithFiles }: UniversalDropzonePr
         <p className="text-xs text-[#6E6E7A] mt-4">
           PDF, JPG, PNG, WebP, HEIC, DOCX, PPTX, ZIP · Files stay on your device
         </p>
+        <p className="text-xs font-medium text-[#B8F36B] mt-1.5">
+          Can upload unlimited files
+        </p>
       </div>
 
       {/* Detected file tray + recommended tool picker */}
