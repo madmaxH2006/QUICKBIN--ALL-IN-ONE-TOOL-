@@ -1,7 +1,4 @@
 # QUICKBIN
-![Uploading Quick File Bin Icon.png…]()
-
-
 **Everything you need. One quick bin.**
 
 A free, privacy-first browser utility toolbox built for university students (especially Lovely Professional University / LPU students) and everyday document workflows. No login, no watermarks, no artificial limits, and client-side processing by default.
