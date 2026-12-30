@@ -1,5 +1,10 @@
-# QUICKBIN
-**Everything you need. One quick bin.**
+<p align="center">
+  <img src="./public/assets/aistudio/Quick_File_Bin_Icon_075d57c8.png" alt="QUICKBIN Logo" width="120" />
+</p>
+
+<h1 align="center">QUICKBIN</h1>
+
+<p align="center"><strong>Everything you need. One quick bin.</strong></p>
 
 A free, privacy-first browser utility toolbox built for university students (especially Lovely Professional University / LPU students) and everyday document workflows. No login, no watermarks, no artificial limits, and client-side processing by default.
 
