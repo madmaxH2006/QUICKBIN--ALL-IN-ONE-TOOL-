@@ -1,4 +1,6 @@
 # QUICKBIN
+![Uploading Quick File Bin Icon.png…]()
+
 
 **Everything you need. One quick bin.**
 
