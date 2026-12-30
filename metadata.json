@@ -1,0 +1,6 @@
+{
+  "name": "QUICKBIN",
+  "description": "Everything you need. One quick bin. Free, privacy-first browser utility toolbox for PDFs, images, and student files.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
