@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Coffee, ExternalLink } from 'lucide-react';
 
-/** Replace this placeholder URL with your real Buy Me a Coffee link. */
-const BUY_ME_A_COFFEE_URL = 'https://buymeacoffee.com/your-username';
+/** Public Buy Me a Coffee link for supporting QUICKBIN. */
+const BUY_ME_A_COFFEE_URL = 'https://buymeacoffee.com/harini2006m';
 
 const QUIPS = [
   'Hey there!',

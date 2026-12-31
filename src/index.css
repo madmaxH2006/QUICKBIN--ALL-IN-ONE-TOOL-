@@ -281,6 +281,16 @@
   animation: qb-cell-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.qb-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Upload, X } from 'lucide-react';
+import { ArrowRight, ClipboardPaste, Plus, X } from 'lucide-react';
 import { getRecommendedToolsForFiles } from '../data/tools';
 import { createWorkspaceFile, formatBytes, revokeWorkspaceFiles } from '../lib/fileUtils';
 import type { ToolDefinition, WorkspaceFile } from '../types';
@@ -9,22 +9,52 @@ interface UniversalDropzoneProps {
   onLaunchToolWithFiles: (toolId: string, files: WorkspaceFile[]) => void;
 }
 
+const SUPPORTED_FORMATS = [
+  'PDF',
+  'Image',
+  'JPG / PNG',
+  'WebP',
+  'HEIC',
+  'DOCX',
+  'PPTX',
+  'ZIP',
+  'Text',
+  'CSV',
+];
+
 export function UniversalDropzone({ onLaunchToolWithFiles }: UniversalDropzoneProps) {
   const [dragging, setDragging] = useState(false);
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [detecting, setDetecting] = useState(false);
+  const [pasteNotice, setPasteNotice] = useState<string | null>(null);
+  const [isMac, setIsMac] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const filesRef = useRef<WorkspaceFile[]>([]);
+  const noticeTimerRef = useRef<number | null>(null);
   filesRef.current = files;
 
   useEffect(() => {
+    setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent));
     return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
       // Only revoke previews if user leaves without handing them off
       // Hand-off clears files state without revoking.
       if (filesRef.current.length > 0) {
         revokeWorkspaceFiles(filesRef.current);
       }
     };
+  }, []);
+
+  const showPasteNotice = useCallback((msg: string) => {
+    setPasteNotice(msg);
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
+      setPasteNotice(null);
+    }, 3000);
   }, []);
 
   const ingestFiles = useCallback(async (incoming: FileList | File[]) => {
@@ -53,6 +83,36 @@ export function UniversalDropzone({ onLaunchToolWithFiles }: UniversalDropzonePr
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
   }, [ingestFiles]);
+
+  const handlePasteButton = async () => {
+    if (!navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
+      showPasteNotice(`Press ${isMac ? '⌘V' : 'Ctrl+V'} to paste a screenshot or copied file.`);
+      return;
+    }
+    try {
+      const items = await navigator.clipboard.read();
+      const extracted: File[] = [];
+      let index = 0;
+      for (const item of items) {
+        for (const type of item.types) {
+          if (type.startsWith('image/') || type === 'application/pdf') {
+            const blob = await item.getType(type);
+            const ext = type.split('/')[1]?.replace('jpeg', 'jpg') || 'bin';
+            extracted.push(
+              new File([blob], `pasted_${Date.now()}_${++index}.${ext}`, { type })
+            );
+          }
+        }
+      }
+      if (extracted.length > 0) {
+        await ingestFiles(extracted);
+      } else {
+        showPasteNotice('No image or PDF found on clipboard.');
+      }
+    } catch {
+      showPasteNotice(`Press ${isMac ? '⌘V' : 'Ctrl+V'} to paste directly from clipboard.`);
+    }
+  };
 
   const handleRemove = (id: string) => {
     setFiles((prev) => {
@@ -95,20 +155,11 @@ export function UniversalDropzone({ onLaunchToolWithFiles }: UniversalDropzonePr
             void ingestFiles(e.dataTransfer.files);
           }
         }}
-        onClick={() => inputRef.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
-        aria-label="Drop your files here or browse files"
-        className={`group w-full rounded-lg border border-dashed px-6 py-11 sm:py-14 text-center transition-colors cursor-pointer ${
+        aria-label="Drop your files here or choose files"
+        className={`group w-full rounded-2xl border p-6 sm:p-8 lg:p-9 transition-colors ${
           dragging
             ? 'border-[#9B7BFF] bg-[#191920]'
-            : 'border-[#393946] bg-[#131318] hover:border-[#9B7BFF]/70 hover:bg-[#16161C]'
+            : 'border-[#292932] bg-[#131318] hover:border-[#393946]'
         }`}
       >
         <input
@@ -123,21 +174,93 @@ export function UniversalDropzone({ onLaunchToolWithFiles }: UniversalDropzonePr
             e.target.value = '';
           }}
         />
-        <div className="w-11 h-11 mx-auto mb-4 rounded-md bg-[#191920] border border-[#292932] flex items-center justify-center text-[#9B7BFF] group-hover:border-[#9B7BFF]/50 transition-colors">
-          <Upload className="w-5 h-5" aria-hidden="true" />
+
+        {/* Top row: tilted + icon tile and Universal drop label */}
+        <div className="flex items-start justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            aria-label="Add files"
+            className={`w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl bg-[#0B0B0D] border flex items-center justify-center text-[#F4F4F5] shadow-md transition-all duration-200 cursor-pointer shrink-0 ${
+              dragging
+                ? 'border-[#9B7BFF] rotate-0 scale-105'
+                : 'border-[#292932] -rotate-6 group-hover:rotate-0 group-hover:border-[#9B7BFF]/60'
+            }`}
+          >
+            <Plus className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.25]" aria-hidden="true" />
+          </button>
+
+          <span className="px-3 py-1.5 rounded-md bg-[#191920] border border-[#292932] text-xs font-medium text-[#92929E] whitespace-nowrap shrink-0">
+            Universal drop
+          </span>
         </div>
-        <p className="text-base sm:text-lg font-semibold text-[#F4F4F5]">
-          {detecting ? 'Inspecting file signatures...' : 'Drop your files here'}
-        </p>
-        <p className="text-sm text-[#92929E] mt-1">
-          or <span className="text-[#9B7BFF] underline underline-offset-4">browse files</span> · paste screenshots with Ctrl+V / Cmd+V
-        </p>
-        <p className="text-xs text-[#6E6E7A] mt-4">
-          PDF, JPG, PNG, WebP, HEIC, DOCX, PPTX, ZIP · Files stay on your device
-        </p>
-        <p className="text-xs font-medium text-[#B8F36B] mt-1.5">
-          Can upload unlimited files
-        </p>
+
+        {/* Heading & subtitle */}
+        <div className="mt-5 sm:mt-6">
+          <h2 className="text-[clamp(1.85rem,3.6vw,2.65rem)] font-bold tracking-[-0.03em] leading-[1.08] text-[#F4F4F5]">
+            {detecting ? 'Inspecting files...' : 'Drop anything'}
+          </h2>
+          <p className="mt-2 text-sm sm:text-base font-medium text-[#92929E] flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span>We&apos;ll figure out what it is.</span>
+            <span className="text-[#393946]" aria-hidden="true">·</span>
+            <span className="text-[#B8F36B] text-xs sm:text-sm font-medium">
+              Can upload unlimited files
+            </span>
+          </p>
+        </div>
+
+        {/* Format chips row */}
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {SUPPORTED_FORMATS.map((fmt) => (
+            <span
+              key={fmt}
+              className="px-2.5 py-1 rounded-md bg-[#191920] border border-[#292932] text-xs font-medium text-[#F4F4F5]/90"
+            >
+              {fmt}
+            </span>
+          ))}
+        </div>
+
+        {/* Action row */}
+        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="h-11 px-6 rounded-xl bg-[#9B7BFF] hover:bg-[#AD92FF] text-[#0B0B0D] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Choose file
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handlePasteButton()}
+              className="inline-flex items-center gap-2.5 h-11 px-4 rounded-xl bg-[#191920] border border-[#292932] hover:border-[#393946] text-sm font-semibold text-[#F4F4F5] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <ClipboardPaste className="w-4 h-4 text-[#92929E]" aria-hidden="true" />
+              <span>Paste</span>
+              <span className="inline-flex items-center gap-1 ml-0.5" aria-hidden="true">
+                <kbd className="px-1.5 py-0.5 rounded bg-[#0B0B0D] border border-[#292932] text-[11px] font-mono font-normal text-[#92929E]">
+                  {isMac ? '⌘' : 'Ctrl'}
+                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-[#0B0B0D] border border-[#292932] text-[11px] font-mono font-normal text-[#92929E]">
+                  V
+                </kbd>
+              </span>
+            </button>
+          </div>
+
+          <div className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#92929E] whitespace-nowrap">
+            <span className="w-2 h-2 rounded-full bg-[#B8F36B] shrink-0" aria-hidden="true" />
+            <span>Nothing leaves this device</span>
+          </div>
+        </div>
+
+        {pasteNotice && (
+          <p className="mt-3 text-xs text-[#F4D35E]" role="status" aria-live="polite">
+            {pasteNotice}
+          </p>
+        )}
       </div>
 
       {/* Detected file tray + recommended tool picker */}

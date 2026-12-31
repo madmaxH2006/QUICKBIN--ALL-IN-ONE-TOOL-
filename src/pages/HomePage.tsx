@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { CoffeeCompanionSection } from '../components/CoffeeCompanionSection';
 import { HandoutWhatsNewCallout } from '../components/HandoutWhatsNewCallout';
+import {
+  CategoryBentoShowcase,
+  MostUsedSection,
+  RecentAndFavoritesSection,
+} from '../components/HomeShowcaseSections';
 import { ToolCard } from '../components/ToolCard';
 import { UniversalDropzone } from '../components/UniversalDropzone';
 import { TOOL_BY_ID, TOOLS } from '../data/tools';
@@ -24,10 +29,6 @@ export function HomePage({
   onLaunchWithFiles,
   onToggleFavorite,
 }: HomePageProps) {
-  const popular = TOOLS.filter((t) => t.popular).slice(0, 8);
-  const pdfHighlight = TOOLS.filter((t) => t.category === 'pdf').slice(0, 8);
-  const imageHighlight = TOOLS.filter((t) => t.category === 'image').slice(0, 8);
-  const studentHighlight = TOOLS.filter((t) => t.category === 'student').slice(0, 8);
   const newTools = [
     'pdf-handout',
     'signature-cleaner',
@@ -99,44 +100,18 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Recently used & Favorites when present */}
-      {(recentTools.length > 0 || favoriteTools.length > 0) && (
-        <section className="py-10 border-t border-[#292932] space-y-10">
-          {favoriteTools.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-[#F4F4F5] mb-4">Favorites</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {favoriteTools.map((tool) => (
-                  <ToolCard
-                    key={tool.id}
-                    tool={tool}
-                    isFavorite
-                    onOpen={onOpenTool}
-                    onToggleFavorite={onToggleFavorite}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+      {/* Side-by-side Recently used & Favorites (always shown cleanly with empty states) */}
+      <RecentAndFavoritesSection
+        recentTools={recentTools}
+        favoriteTools={favoriteTools}
+        favorites={favorites}
+        onOpenTool={onOpenTool}
+        onToggleFavorite={onToggleFavorite}
+        onBrowseAll={() => onNavigate({ view: 'directory', category: 'all' })}
+      />
 
-          {recentTools.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-[#F4F4F5] mb-4">Recently used</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {recentTools.map((tool) => (
-                  <ToolCard
-                    key={tool.id}
-                    tool={tool}
-                    isFavorite={favorites.includes(tool.id)}
-                    onOpen={onOpenTool}
-                    onToggleFavorite={onToggleFavorite}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-      )}
+      {/* Ranked Most used directory */}
+      <MostUsedSection onOpenTool={onOpenTool} />
 
       {/* New tools */}
       {newTools.length > 0 && (
@@ -240,129 +215,11 @@ export function HomePage({
         </section>
       )}
 
-      {/* Popular tools */}
-      <section className="py-10 border-t border-[#292932]">
-        <div className="flex items-end justify-between gap-4 mb-5">
-          <div>
-            <h2 className="text-lg font-semibold text-[#F4F4F5]">Popular tools</h2>
-            <p className="text-xs text-[#92929E] mt-1">
-              Most-used utilities for assignment merging, size limits, and image conversion.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'directory', category: 'all' })}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B7BFF] hover:text-[#AD92FF] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Browse all {TOOLS.length}
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {popular.map((tool) => (
-            <ToolCard
-              key={tool.id}
-              tool={tool}
-              isFavorite={favorites.includes(tool.id)}
-              onOpen={onOpenTool}
-              onToggleFavorite={onToggleFavorite}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* PDF Tools */}
-      <section className="py-10 border-t border-[#292932]">
-        <div className="flex items-end justify-between gap-4 mb-5">
-          <div>
-            <h2 className="text-lg font-semibold text-[#F4F4F5]">PDF tools</h2>
-            <p className="text-xs text-[#92929E] mt-1">
-              Organize, compress, annotate, sign, redact, convert, and inspect PDFs locally.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'directory', category: 'pdf' })}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#92929E] hover:text-[#F4F4F5] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            All PDF tools
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {pdfHighlight.map((tool) => (
-            <ToolCard
-              key={tool.id}
-              tool={tool}
-              isFavorite={favorites.includes(tool.id)}
-              onOpen={onOpenTool}
-              onToggleFavorite={onToggleFavorite}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Image Tools */}
-      <section className="py-10 border-t border-[#292932]">
-        <div className="flex items-end justify-between gap-4 mb-5">
-          <div>
-            <h2 className="text-lg font-semibold text-[#F4F4F5]">Image tools</h2>
-            <p className="text-xs text-[#92929E] mt-1">
-              Compress, resize, crop, convert, watermark, and strip EXIF metadata.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'directory', category: 'image' })}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#92929E] hover:text-[#F4F4F5] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            All image tools
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {imageHighlight.map((tool) => (
-            <ToolCard
-              key={tool.id}
-              tool={tool}
-              isFavorite={favorites.includes(tool.id)}
-              onOpen={onOpenTool}
-              onToggleFavorite={onToggleFavorite}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Student Essentials */}
-      <section className="py-10 border-t border-[#292932]">
-        <div className="flex items-end justify-between gap-4 mb-5">
-          <div>
-            <h2 className="text-lg font-semibold text-[#F4F4F5]">Student essentials</h2>
-            <p className="text-xs text-[#92929E] mt-1">
-              Assignment helpers, slide/DOCX utilities, OCR, QR codes, text cleaners, and ZIP archives.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'directory', category: 'student' })}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#92929E] hover:text-[#F4F4F5] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            All student tools
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {studentHighlight.map((tool) => (
-            <ToolCard
-              key={tool.id}
-              tool={tool}
-              isFavorite={favorites.includes(tool.id)}
-              onOpen={onOpenTool}
-              onToggleFavorite={onToggleFavorite}
-            />
-          ))}
-        </div>
-      </section>
+      {/* Separate Bento Showcases: PDF, Image, and Student tools */}
+      <CategoryBentoShowcase
+        onOpenTool={onOpenTool}
+        onBrowseCategory={(category) => onNavigate({ view: 'directory', category })}
+      />
     </div>
   );
 }
