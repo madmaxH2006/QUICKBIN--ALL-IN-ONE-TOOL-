@@ -65,7 +65,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
         <div className="mt-8 pt-6 border-t border-[#292932]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#6E6E7A]">
           <span>No accounts · No watermarks · Free forever</span>
-          <span>Made for Lovely Professional University (LPU) students and everyday workflows</span>
+          <span>Developed by Harini Ramkarthik</span>
         </div>
       </div>
     </footer>

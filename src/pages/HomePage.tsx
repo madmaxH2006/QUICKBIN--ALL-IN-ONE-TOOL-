@@ -5,6 +5,7 @@ import { HandoutWhatsNewCallout } from '../components/HandoutWhatsNewCallout';
 import {
   CategoryBentoShowcase,
   MostUsedSection,
+  PrivacyPromiseSection,
   RecentAndFavoritesSection,
 } from '../components/HomeShowcaseSections';
 import { ToolCard } from '../components/ToolCard';
@@ -220,6 +221,9 @@ export function HomePage({
         onOpenTool={onOpenTool}
         onBrowseCategory={(category) => onNavigate({ view: 'directory', category })}
       />
+
+      {/* Local privacy promise & upcoming tools teaser */}
+      <PrivacyPromiseSection />
     </div>
   );
 }

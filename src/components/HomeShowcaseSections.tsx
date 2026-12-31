@@ -1,4 +1,5 @@
-import { ArrowRight, Star } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Ban, Clock, Cog, Lock, ServerOff, Star, UserX } from 'lucide-react';
 import { TOOL_BY_ID, TOOLS } from '../data/tools';
 import type { ToolCategory, ToolDefinition } from '../types';
 import { ToolIcon } from './icons';
@@ -723,5 +724,225 @@ export function CategoryBentoShowcase({
         );
       })}
     </>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  4. Editorial Privacy layout + local-loop diagram + taped workbench note   */
+/* -------------------------------------------------------------------------- */
+
+const PRIVACY_POINTS = [
+  {
+    num: '01',
+    icon: ServerOff,
+    title: 'No uploads',
+    desc: 'Files open inside this browser tab and stay in local memory.',
+  },
+  {
+    num: '02',
+    icon: UserX,
+    title: 'No account',
+    desc: 'Nothing to sign up for, no cookies tracking what you convert.',
+  },
+  {
+    num: '03',
+    icon: Lock,
+    title: 'No cloud AI',
+    desc: 'No external servers read, store, or train on your documents.',
+  },
+  {
+    num: '04',
+    icon: Clock,
+    title: 'Works offline',
+    desc: 'Once loaded, core PDF, image, and text tools run with Wi-Fi off.',
+  },
+];
+
+export function PrivacyPromiseSection() {
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  const [stampTilt, setStampTilt] = useState(false);
+
+  return (
+    <section className="py-14 sm:py-16 border-t border-[#292932]">
+      {/* Top index row right on the grid canvas */}
+      <div className="flex items-center gap-3 mb-8">
+        <span className="px-2 py-0.5 rounded font-mono text-xs font-semibold bg-[#B8F36B] text-[#0B0B0D]">
+          04
+        </span>
+        <span className="text-xs font-mono uppercase tracking-[0.14em] text-[#92929E]">
+          Privacy &amp; Architecture
+        </span>
+        <span className="h-px flex-1 bg-[#292932]" aria-hidden="true" />
+      </div>
+
+      {/* Main asymmetric editorial split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Left column: Headline + ruled ledger */}
+        <div className="lg:col-span-7 space-y-8">
+          <h2 className="text-[clamp(2.15rem,5vw,3.9rem)] font-extrabold tracking-[-0.038em] leading-[1.03] text-[#F4F4F5]">
+            Your files stay
+            <br />
+            right{' '}
+            <button
+              type="button"
+              onMouseEnter={() => setStampTilt(true)}
+              onMouseLeave={() => setStampTilt(false)}
+              onClick={() => setStampTilt((prev) => !prev)}
+              className={`inline-block bg-[#B8F36B] text-[#0B0B0D] px-3.5 py-0.5 rounded-lg border-2 border-[#0B0B0D] shadow-[4px_4px_0px_#9B7BFF] transition-transform duration-200 cursor-pointer align-baseline ${
+                stampTilt ? 'rotate-1 -translate-y-0.5' : '-rotate-2'
+              }`}
+            >
+              here.
+            </button>
+          </h2>
+
+          {/* Ruled horizontal ledger (feels editorial & handmade, not AI card grid) */}
+          <div className="divide-y divide-[#292932] border-y border-[#292932]">
+            {PRIVACY_POINTS.map((item, idx) => {
+              const Icon = item.icon;
+              const isActive = activeIdx === idx;
+              return (
+                <div
+                  key={item.num}
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onMouseLeave={() => setActiveIdx(null)}
+                  className={`group flex items-start sm:items-center gap-4 py-4 px-2 -mx-2 rounded-md transition-colors duration-200 ${
+                    isActive ? 'bg-[#131318]/85' : ''
+                  }`}
+                >
+                  <span className="font-mono text-xs tabular-nums text-[#6E6E7A] group-hover:text-[#B8F36B] transition-colors w-6 shrink-0 pt-0.5 sm:pt-0">
+                    {item.num}
+                  </span>
+                  <div
+                    className={`w-9 h-9 rounded-md border flex items-center justify-center shrink-0 transition-all duration-200 ${
+                      isActive
+                        ? 'bg-[#B8F36B] border-[#B8F36B] text-[#0B0B0D] -rotate-6'
+                        : 'bg-[#131318] border-[#292932] text-[#F4F4F5]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+                    <h3 className="text-sm sm:text-[15px] font-bold text-[#F4F4F5] whitespace-nowrap">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#92929E] sm:text-right leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right column: Physical-feeling Local Loop Diagram + Taped Workbench Note */}
+        <div className="lg:col-span-5 flex flex-col gap-6">
+          {/* Interactive browser-tab sandbox sketch */}
+          <div className="rounded-xl border border-[#292932] bg-[#131318] p-5 space-y-4">
+            <div className="flex items-center justify-between text-[11px] font-mono text-[#92929E]">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#393946]" />
+                <span className="w-2 h-2 rounded-full bg-[#393946]" />
+                <span className="w-2 h-2 rounded-full bg-[#393946]" />
+                <span className="ml-2 text-[#F4F4F5]">this-browser-tab</span>
+              </div>
+              <span className="text-[#B8F36B]">0 B uploaded</span>
+            </div>
+
+            {/* Inside-the-tab animation stage */}
+            <div className="relative h-28 rounded-lg border border-dashed border-[#393946] bg-[#0B0B0D] overflow-hidden px-4 flex items-center justify-between">
+              {/* Subtle curved track connecting input -> engine -> output */}
+              <svg
+                viewBox="0 0 240 80"
+                className="pointer-events-none absolute inset-0 w-full h-full"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M 38 40 Q 120 12 202 40"
+                  fill="none"
+                  stroke="#292932"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 5"
+                />
+              </svg>
+
+              {/* Travelling paper file card constrained between IN (0%) and OUT (100%) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-9 top-1/2 -mt-4 h-9 z-10"
+              >
+                <div className="qb-file-travel absolute top-0 w-8 h-9 rounded-[3px] bg-[#F4F4F5] border border-[#0B0B0D] shadow-md flex flex-col justify-center gap-1 px-1.5">
+                  <span className="h-0.5 w-full bg-[#9B7BFF]" />
+                  <span className="h-0.5 w-4/5 bg-[#6E6E7A]" />
+                  <span className="h-0.5 w-full bg-[#6E6E7A]" />
+                </div>
+              </div>
+
+              {/* Left node: Your file */}
+              <div className="relative z-0 flex flex-col items-center gap-1">
+                <div className="w-9 h-9 rounded-md bg-[#191920] border border-[#393946] flex items-center justify-center font-mono text-[10px] text-[#F4F4F5]">
+                  IN
+                </div>
+                <span className="text-[10px] font-mono text-[#6E6E7A]">file</span>
+              </div>
+
+              {/* Center node: Local CPU/Canvas gear */}
+              <div className="relative z-0 flex flex-col items-center gap-1">
+                <div className="w-10 h-10 rounded-full bg-[#191920] border border-[#9B7BFF]/60 flex items-center justify-center text-[#9B7BFF]">
+                  <Cog className="w-5 h-5 qb-gear-slow" aria-hidden="true" />
+                </div>
+                <span className="text-[10px] font-mono text-[#92929E]">browser</span>
+              </div>
+
+              {/* Right node: Output */}
+              <div className="relative z-0 flex flex-col items-center gap-1">
+                <div className="w-9 h-9 rounded-md bg-[#B8F36B]/15 border border-[#B8F36B]/55 flex items-center justify-center font-mono text-[10px] text-[#B8F36B]">
+                  OUT
+                </div>
+                <span className="text-[10px] font-mono text-[#6E6E7A]">saved</span>
+              </div>
+            </div>
+
+            {/* Blocked external server line */}
+            <div className="flex items-center justify-between gap-3 pt-2 border-t border-dashed border-[#292932] text-xs">
+              <div className="inline-flex items-center gap-2 text-[#6E6E7A] font-mono">
+                <Ban className="w-3.5 h-3.5 text-[#F87171]" aria-hidden="true" />
+                <span className="line-through">remote-server / cloud</span>
+              </div>
+              <span className="font-mono text-[11px] text-[#92929E]">not connected</span>
+            </div>
+          </div>
+
+          {/* Taped drafting index card: "New tools are coming up soon!" */}
+          <div className="relative pt-2.5">
+            {/* Translucent masking tape strip */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 -rotate-2 z-10 w-16 h-4 rounded-[2px] bg-[#F4D35E]/25 border border-[#F4D35E]/30 backdrop-blur-[1px]"
+            />
+            <div className="qb-tape-note rounded-lg border-2 border-dashed border-[#393946] hover:border-[#9B7BFF]/70 bg-[#191920] p-5 -rotate-1 shadow-[6px_6px_0px_#0B0B0D]">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono mb-2">
+                <span className="text-[#F4D35E] font-semibold tracking-wider">
+                  // WORKBENCH
+                </span>
+                <span className="text-[#6E6E7A]">v2 queue</span>
+              </div>
+              <p className="text-base font-bold text-[#F4F4F5] leading-snug">
+                New tools are coming up soon!
+                <span
+                  aria-hidden="true"
+                  className="qb-workbench-caret inline-block w-2 h-4 bg-[#B8F36B] ml-1.5 align-middle"
+                />
+              </p>
+              <p className="text-xs text-[#92929E] mt-1.5 leading-relaxed">
+                More lightweight, offline-first utilities are sketched and on the way — always free, zero logins.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
