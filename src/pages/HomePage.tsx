@@ -190,20 +190,16 @@ export function HomePage({
                   onMouseLeave={scheduleCloseHandoutCallout}
                   onFocus={openHandoutCallout}
                   onBlur={scheduleCloseHandoutCallout}
-                  className={`${responsiveOrder} relative rounded-lg flex flex-col [&>*:first-child]:h-full transition-all ${
-                    showHandoutCallout
-                      ? 'outline-2 outline-dashed outline-[#9B7BFF]/80 outline-offset-3'
-                      : 'outline-1 outline-dashed outline-[#9B7BFF]/35 outline-offset-2'
-                  }`}
+                  className={`${responsiveOrder} relative rounded-lg flex flex-col [&>*:first-child]:h-full`}
                 >
                   {card}
-                  {/* Connected marching-dot SVG arrow starting right on the card bottom outline and ending on the callout box top border */}
+                  {/* Connected marching-dot SVG arrow starting right on the card bottom border and ending on the callout box top border */}
                   {showHandoutCallout && (
                     <svg
-                      viewBox="0 0 80 48"
+                      viewBox="0 0 80 54"
                       fill="none"
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 -translate-x-1/4 top-[calc(100%+5px)] w-20 h-[49px] overflow-visible z-20"
+                      className="pointer-events-none absolute left-1/2 -translate-x-1/4 top-full w-20 h-[54px] overflow-visible z-20"
                     >
                       <circle cx="20" cy="0" r="3.5" fill="#B8F36B" />
                       <circle
@@ -215,14 +211,14 @@ export function HomePage({
                         strokeWidth="1.25"
                       />
                       <path
-                        d="M 20 3 C 20 24, 52 20, 56 44"
+                        d="M 20 3 C 20 27, 52 23, 56 50"
                         stroke="#9B7BFF"
                         strokeWidth="2.25"
                         strokeLinecap="round"
                         className="qb-dash-arrow"
                       />
                       <path
-                        d="M 48 37 L 56 46 L 63 36"
+                        d="M 48 43 L 56 52 L 63 42"
                         stroke="#B8F36B"
                         strokeWidth="2.25"
                         strokeLinecap="round"
