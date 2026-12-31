@@ -8,6 +8,7 @@ import { PdfEditTool } from '../tools/PdfEditTool';
 import { PdfHandoutTool } from '../tools/PdfHandoutTool';
 import { PdfOptimizeTool } from '../tools/PdfOptimizeTool';
 import { PdfOrgTool } from '../tools/PdfOrgTool';
+import { PdfUnlockTool } from '../tools/PdfUnlockTool';
 import { SignatureCleanerTool } from '../tools/SignatureCleanerTool';
 import { StudentTool } from '../tools/StudentTool';
 import type { RouteState, WorkspaceFile } from '../types';
@@ -133,6 +134,18 @@ export function ToolRouter({
         onRemoveFile={onRemoveFile}
         onClearAll={onClearAll}
         onReorderFiles={onReorderFiles}
+        onHandoff={onHandoff}
+      />
+    );
+  } else if (ws === 'pdf-unlock') {
+    body = (
+      <PdfUnlockTool
+        key={tool.id}
+        tool={tool}
+        files={files}
+        onAddFiles={onAddFiles}
+        onRemoveFile={onRemoveFile}
+        onClearAll={onClearAll}
         onHandoff={onHandoff}
       />
     );

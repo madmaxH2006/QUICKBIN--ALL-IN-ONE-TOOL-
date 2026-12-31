@@ -19,6 +19,7 @@ export type ToolWorkspaceType =
   | 'pdf-compress'
   | 'pdf-remove-meta'
   | 'pdf-optimize'
+  | 'pdf-unlock'
   | 'pdf-inspect'
   | 'pdf-meta-edit'
   | 'pdf-add-text'

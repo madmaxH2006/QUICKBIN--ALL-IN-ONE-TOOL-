@@ -482,7 +482,7 @@ const SHOWCASE_CONFIGS: CategoryShowcaseConfig[] = [
       { id: 'compress-pdf', art: 'compress' },
     ],
     sideBottomIds: ['sign-pdf', 'split-pdf'],
-    moreIds: ['organize-pdf', 'images-to-pdf', 'pdf-to-jpg', 'add-page-numbers'],
+    moreIds: ['unlock-pdf', 'organize-pdf', 'images-to-pdf', 'pdf-to-jpg'],
   },
   {
     index: '02',

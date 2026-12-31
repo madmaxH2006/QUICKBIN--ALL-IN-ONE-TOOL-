@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { CoffeeCompanionSection } from '../components/CoffeeCompanionSection';
-import { HandoutWhatsNewCallout } from '../components/HandoutWhatsNewCallout';
+import { HandoutWhatsNewCallout, type CalloutToolId } from '../components/HandoutWhatsNewCallout';
 import {
   CategoryBentoShowcase,
   MostUsedSection,
@@ -32,6 +32,7 @@ export function HomePage({
 }: HomePageProps) {
   const newTools = [
     'pdf-handout',
+    'unlock-pdf',
     'signature-cleaner',
     'passport-photo',
     'password-generator',
@@ -41,8 +42,8 @@ export function HomePage({
   const recentTools = recentIds.map((id) => TOOL_BY_ID[id]).filter(Boolean).slice(0, 4);
   const favoriteTools = favorites.map((id) => TOOL_BY_ID[id]).filter(Boolean);
 
-  const [handoutHovered, setHandoutHovered] = useState(false);
-  const [handoutPinned, setHandoutPinned] = useState(false);
+  const [hoveredCallout, setHoveredCallout] = useState<CalloutToolId | null>(null);
+  const [pinnedCallout, setPinnedCallout] = useState<CalloutToolId | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
   const cancelCloseTimer = () => {
@@ -52,15 +53,15 @@ export function HomePage({
     }
   };
 
-  const openHandoutCallout = () => {
+  const openCallout = (id: CalloutToolId) => {
     cancelCloseTimer();
-    setHandoutHovered(true);
+    setHoveredCallout(id);
   };
 
-  const scheduleCloseHandoutCallout = () => {
+  const scheduleCloseCallout = () => {
     cancelCloseTimer();
     closeTimerRef.current = window.setTimeout(() => {
-      setHandoutHovered(false);
+      setHoveredCallout(null);
     }, 180);
   };
 
@@ -68,7 +69,7 @@ export function HomePage({
     return () => cancelCloseTimer();
   }, []);
 
-  const showHandoutCallout = handoutHovered || handoutPinned;
+  const activeCallout = hoveredCallout ?? pinnedCallout;
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
@@ -121,61 +122,63 @@ export function HomePage({
             <div>
               <h2 className="text-lg font-semibold text-[#F4F4F5]">Just added</h2>
               <p className="text-xs text-[#92929E] mt-1">
-                Handout grids, signature cleanup, passport photos, and offline password/token generation — also listed under their own sections below.
+                Handout grids, PDF unlock, signature cleanup, passport photos, and offline password/token generation.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setHandoutPinned((prev) => !prev)}
-              aria-expanded={showHandoutCallout}
+              onClick={() =>
+                setPinnedCallout((prev) => (prev ? null : 'pdf-handout'))
+              }
+              aria-expanded={activeCallout !== null}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B8F36B] hover:text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              {showHandoutCallout ? 'Hide PDF Handout note' : 'Hover PDF Handout Maker: what’s new'}
+              {activeCallout ? 'Hide preview' : 'Hover any tool below: what’s new'}
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-stretch">
             {newTools.map((tool, idx) => {
-              const isHandout = tool.id === 'pdf-handout';
-              const responsiveOrder = isHandout
-                ? 'order-1 sm:order-1 lg:order-1'
-                : idx === 1
-                ? 'order-3 sm:order-2 lg:order-1'
-                : idx === 2
-                ? 'order-4 sm:order-4 lg:order-1'
-                : 'order-5 sm:order-5 lg:order-1';
-              const card = (
-                <ToolCard
-                  tool={tool}
-                  isFavorite={favorites.includes(tool.id)}
-                  onOpen={onOpenTool}
-                  onToggleFavorite={onToggleFavorite}
-                />
-              );
-              if (!isHandout) {
-                return (
-                  <div key={tool.id} className={`${responsiveOrder} flex flex-col [&>*:first-child]:h-full`}>
-                    {card}
-                  </div>
-                );
-              }
+              const calloutId = tool.id as CalloutToolId;
+              const isActiveCard = activeCallout === calloutId;
+              // Order ensures the expanded callout always sits immediately below the hovered card's row
+              const responsiveOrder =
+                idx === 0
+                  ? 'order-1 sm:order-1 lg:order-1'
+                  : idx === 1
+                  ? 'order-3 sm:order-2 lg:order-1'
+                  : idx === 2
+                  ? 'order-5 sm:order-4 lg:order-1'
+                  : idx === 3
+                  ? 'order-7 sm:order-5 lg:order-1'
+                  : 'order-9 sm:order-7 lg:order-1';
+              const isRightEdgeDesktop = idx === newTools.length - 1;
               return (
                 <div
                   key={tool.id}
-                  onMouseEnter={openHandoutCallout}
-                  onMouseLeave={scheduleCloseHandoutCallout}
-                  onFocus={openHandoutCallout}
-                  onBlur={scheduleCloseHandoutCallout}
+                  onMouseEnter={() => openCallout(calloutId)}
+                  onMouseLeave={scheduleCloseCallout}
+                  onFocus={() => openCallout(calloutId)}
+                  onBlur={scheduleCloseCallout}
                   className={`${responsiveOrder} relative rounded-lg flex flex-col [&>*:first-child]:h-full`}
                 >
-                  {card}
-                  {/* Connected marching-dot SVG arrow starting right on the card bottom border and ending on the callout box top border */}
-                  {showHandoutCallout && (
+                  <ToolCard
+                    tool={tool}
+                    isFavorite={favorites.includes(tool.id)}
+                    onOpen={onOpenTool}
+                    onToggleFavorite={onToggleFavorite}
+                  />
+                  {/* Connected marching-dot SVG arrow starting flush on the card bottom border and ending on the callout box top border */}
+                  {isActiveCard && (
                     <svg
                       viewBox="0 0 80 54"
                       fill="none"
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 -translate-x-1/4 top-full w-20 h-[54px] overflow-visible z-20"
+                      className={`pointer-events-none absolute left-1/2 top-full w-20 h-[54px] overflow-visible z-20 ${
+                        isRightEdgeDesktop
+                          ? '-translate-x-1/4 lg:-translate-x-3/4 lg:-scale-x-100'
+                          : '-translate-x-1/4'
+                      }`}
                     >
                       <circle cx="20" cy="0" r="3.5" fill="#B8F36B" />
                       <circle
@@ -207,10 +210,12 @@ export function HomePage({
             })}
 
             <HandoutWhatsNewCallout
-              open={showHandoutCallout}
-              onOpenTool={() => onOpenTool('pdf-handout')}
-              onKeepOpen={openHandoutCallout}
-              onRelease={scheduleCloseHandoutCallout}
+              activeTool={activeCallout}
+              onOpenTool={(id) => onOpenTool(id)}
+              onKeepOpen={() => {
+                cancelCloseTimer();
+              }}
+              onRelease={scheduleCloseCallout}
             />
           </div>
         </section>

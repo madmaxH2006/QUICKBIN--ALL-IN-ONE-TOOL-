@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CommandSearch } from './components/CommandSearch';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { UnlockAnnouncementPopup } from './components/UnlockAnnouncementPopup';
 import { TOOL_BY_ID } from './data/tools';
 import { revokeWorkspaceFiles } from './lib/fileUtils';
 import { loadFavorites, loadRecentTools, recordRecentTool, toggleFavoriteTool } from './lib/storage';
@@ -209,6 +210,11 @@ export default function App() {
         recentIds={recentIds}
         onClose={() => setSearchOpen(false)}
         onSelectTool={openTool}
+      />
+
+      <UnlockAnnouncementPopup
+        hidden={route.view === 'tool' && route.toolId === 'unlock-pdf'}
+        onOpenUnlock={() => openTool('unlock-pdf')}
       />
     </div>
   );

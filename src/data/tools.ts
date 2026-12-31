@@ -233,6 +233,24 @@ export const TOOLS: ToolDefinition[] = [
     processingMode: 'local',
     relatedIds: ['compress-pdf', 'pdf-metadata-viewer', 'remove-pdf-metadata'],
   },
+  {
+    id: 'unlock-pdf',
+    name: 'Unlock PDF',
+    shortDesc: 'Remove passwords or print/copy permission locks locally.',
+    description: 'Drop a password-protected PDF, enter its password once, and save a copy that opens without one. Permission-only locks are removed automatically without a password.',
+    category: 'pdf',
+    subgroup: 'optimize',
+    icon: 'Unlock',
+    keywords: ['unlock', 'decrypt', 'password', 'remove password', 'permissions', 'restricted', 'print lock', 'copy lock', 'owner password', 'statement'],
+    accept: '.pdf,application/pdf',
+    acceptedTypes: ['pdf'],
+    multiple: false,
+    popular: true,
+    workspace: 'pdf-unlock',
+    processingMode: 'local',
+    limitationNote: 'Decrypts RC4 & AES PDFs right inside your browser using PDF.js and rebuilds a clean unencrypted PDF. Pages are re-rendered to strip encryption cleanly, so selectable text is flattened while exact page dimensions and layout stay intact.',
+    relatedIds: ['compress-pdf', 'remove-pdf-metadata', 'pdf-metadata-viewer'],
+  },
 
   // PDF EDITING
   {

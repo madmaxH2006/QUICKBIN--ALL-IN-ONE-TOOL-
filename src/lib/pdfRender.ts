@@ -378,3 +378,170 @@ export async function inspectPdfStructure(file: File): Promise<PdfInspectionDeta
     hasOutline,
   };
 }
+
+export type PdfLockStatus =
+  | { status: 'unlocked'; pageCount: number }
+  | { status: 'permission-only'; pageCount: number }
+  | { status: 'password-required' }
+  | { status: 'error'; message: string };
+
+/**
+ * Inspects whether a PDF is unencrypted, permission-only (opens with empty password),
+ * or requires a user password to decrypt.
+ */
+export async function inspectPdfLockStatus(file: File): Promise<PdfLockStatus> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const headerSlice = new TextDecoder('latin1').decode(bytes);
+  const hasEncryptFlag = /\/Encrypt\b/.test(headerSlice);
+
+  let task: pdfjsLib.PDFDocumentLoadingTask | null = null;
+  try {
+    // Pass a copy because pdf.js transfers the underlying buffer to its worker
+    task = pdfjsLib.getDocument({ data: bytes.slice(0) });
+    const pdf = await task.promise;
+    const pageCount = pdf.numPages;
+    await pdf.cleanup();
+    await task.destroy();
+    if (hasEncryptFlag) {
+      return { status: 'permission-only', pageCount };
+    }
+    return { status: 'unlocked', pageCount };
+  } catch (err) {
+    if (task) {
+      try {
+        await task.destroy();
+      } catch {
+        // Ignore teardown failures
+      }
+    }
+    const name = err instanceof Error ? err.name : '';
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? (err as { code?: number }).code
+        : undefined;
+    if (name === 'PasswordException' || code === 1 || code === 2) {
+      return { status: 'password-required' };
+    }
+    return {
+      status: 'error',
+      message:
+        err instanceof Error
+          ? err.message
+          : 'Could not read this PDF file. It may be corrupted or unsupported.',
+    };
+  }
+}
+
+export interface UnlockPdfOptions {
+  password?: string;
+  scale: number;
+  format: 'image/jpeg' | 'image/png';
+  quality: number;
+  onProgress?: (pct: number, label: string) => void;
+}
+
+/**
+ * Decrypts a user-password or permission-locked PDF locally with pdfjs-dist
+ * (supports RC4-40/128 and AES-128/256) and writes a brand-new unencrypted PDF.
+ */
+export async function unlockPdfWithPassword(
+  file: File,
+  options: UnlockPdfOptions
+): Promise<{ blob: Blob; pageCount: number }> {
+  const rawBytes = new Uint8Array(await file.arrayBuffer());
+  options.onProgress?.(6, 'Verifying password & decrypting...');
+
+  let task: pdfjsLib.PDFDocumentLoadingTask | null = null;
+  let pdf: pdfjsLib.PDFDocumentProxy | null = null;
+
+  try {
+    task = pdfjsLib.getDocument({
+      data: rawBytes.slice(0),
+      password: options.password ?? '',
+    });
+    pdf = await task.promise;
+  } catch (err) {
+    if (task) {
+      try {
+        await task.destroy();
+      } catch {
+        // Ignore teardown failures
+      }
+    }
+    const name = err instanceof Error ? err.name : '';
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? (err as { code?: number }).code
+        : undefined;
+    if (name === 'PasswordException' || code === 1 || code === 2) {
+      throw new Error(
+        code === 2
+          ? 'Incorrect password. Double-check capitalization and try again.'
+          : 'A password is required to open this PDF.'
+      );
+    }
+    throw new Error(
+      err instanceof Error ? err.message : 'Unable to decrypt this PDF file.'
+    );
+  }
+
+  try {
+    const out = await PDFDocument.create();
+    const total = pdf.numPages;
+
+    for (let i = 1; i <= total; i++) {
+      options.onProgress?.(
+        10 + Math.round(((i - 1) / total) * 82),
+        `Unlocking page ${i} of ${total}...`
+      );
+      const srcPage = await pdf.getPage(i);
+      const origViewport = srcPage.getViewport({ scale: 1 });
+      const canvas = await renderPageToCanvas(pdf, i, options.scale);
+
+      const pageBlob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error(`Failed encoding page ${i}.`))),
+          options.format,
+          options.format === 'image/jpeg' ? options.quality : undefined
+        );
+      });
+
+      const pageBytes = new Uint8Array(await pageBlob.arrayBuffer());
+      const img =
+        options.format === 'image/png'
+          ? await out.embedPng(pageBytes)
+          : await out.embedJpg(pageBytes);
+
+      const newPage = out.addPage([origViewport.width, origViewport.height]);
+      newPage.drawImage(img, {
+        x: 0,
+        y: 0,
+        width: origViewport.width,
+        height: origViewport.height,
+      });
+    }
+
+    options.onProgress?.(95, 'Saving unlocked PDF...');
+    const saved = await out.save({ useObjectStreams: true });
+    options.onProgress?.(100, 'Done');
+
+    return {
+      blob: new Blob(
+        [saved.buffer.slice(saved.byteOffset, saved.byteOffset + saved.byteLength) as ArrayBuffer],
+        { type: 'application/pdf' }
+      ),
+      pageCount: total,
+    };
+  } finally {
+    try {
+      await pdf.cleanup();
+    } catch {
+      // Ignore cleanup errors
+    }
+    try {
+      await task.destroy();
+    } catch {
+      // Ignore destroy errors
+    }
+  }
+}

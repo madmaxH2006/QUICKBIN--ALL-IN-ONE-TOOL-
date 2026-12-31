@@ -48,6 +48,7 @@ import {
   SquareX,
   Stamp,
   Type,
+  Unlock,
   UserSquare2,
   WholeWord,
   Wrench,
@@ -104,6 +105,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   SquareX,
   Stamp,
   Type,
+  Unlock,
   UserSquare2,
   WholeWord,
 };
