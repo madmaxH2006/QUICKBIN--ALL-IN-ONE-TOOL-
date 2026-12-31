@@ -235,6 +235,52 @@
   animation: qb-bubble-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Dotted arrow & margin callout animations for the "Just added" PDF Handout Maker guide */
+@keyframes qb-dash-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes qb-callout-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes qb-cell-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.qb-dash-arrow {
+  stroke-dasharray: 5 5;
+  animation: qb-dash-flow 1.1s linear infinite;
+}
+
+.qb-callout-panel {
+  animation: qb-callout-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.qb-cell-anim {
+  opacity: 0;
+  animation: qb-cell-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

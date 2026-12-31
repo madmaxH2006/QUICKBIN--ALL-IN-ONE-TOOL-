@@ -728,6 +728,157 @@ export async function cropPdfPages(
   return toBlob(await doc.save({ useObjectStreams: true }));
 }
 
+export interface PdfHandoutOptions {
+  pagesPerSheet: 2 | 4 | 6 | 9;
+  sheetSize: 'A4' | 'Letter';
+  orientation: 'auto' | 'portrait' | 'landscape';
+  marginPt: number;
+  gapPt: number;
+  drawBorders: boolean;
+  order: 'row' | 'column';
+  showSheetNumbers: boolean;
+  onProgress?: (pct: number, label: string) => void;
+}
+
+export function getHandoutGrid(
+  pagesPerSheet: 2 | 4 | 6 | 9,
+  landscape: boolean
+): { cols: number; rows: number } {
+  switch (pagesPerSheet) {
+    case 2:
+      return landscape ? { cols: 2, rows: 1 } : { cols: 1, rows: 2 };
+    case 4:
+      return { cols: 2, rows: 2 };
+    case 6:
+      return landscape ? { cols: 3, rows: 2 } : { cols: 2, rows: 3 };
+    case 9:
+      return { cols: 3, rows: 3 };
+  }
+}
+
+/**
+ * Arranges source PDF pages onto N-up printable handout sheets while preserving vector sharpness.
+ */
+export async function createPdfHandout(
+  file: File,
+  options: PdfHandoutOptions
+): Promise<{ blob: Blob; sheetCount: number; sourcePageCount: number; cols: number; rows: number }> {
+  options.onProgress?.(10, 'Reading PDF...');
+  const src = await loadPdfDocument(file);
+  const srcPages = src.getPages();
+  if (srcPages.length === 0) {
+    throw new Error('This PDF contains no pages.');
+  }
+
+  const out = await PDFDocument.create();
+  const base = PAGE_SIZES[options.sheetSize] ?? PAGE_SIZES.A4;
+  const firstSize = srcPages[0].getSize();
+  const srcIsLandscape = firstSize.width > firstSize.height;
+
+  const landscape =
+    options.orientation === 'landscape'
+      ? true
+      : options.orientation === 'portrait'
+      ? false
+      : options.pagesPerSheet === 2
+      ? !srcIsLandscape
+      : options.pagesPerSheet === 6
+      ? srcIsLandscape
+      : srcIsLandscape;
+
+  const [sheetW, sheetH] = landscape ? [base[1], base[0]] : base;
+  const { cols, rows } = getHandoutGrid(options.pagesPerSheet, landscape);
+
+  const margin = Math.max(0, Math.min(options.marginPt, Math.min(sheetW, sheetH) / 5));
+  const gap = Math.max(0, Math.min(options.gapPt, 60));
+  const footerReserve = options.showSheetNumbers ? 16 : 0;
+
+  const gridW = sheetW - margin * 2;
+  const gridH = sheetH - margin * 2 - footerReserve;
+  const cellW = (gridW - gap * (cols - 1)) / cols;
+  const cellH = (gridH - gap * (rows - 1)) / rows;
+
+  const sheetCount = Math.ceil(srcPages.length / options.pagesPerSheet);
+  const font = options.showSheetNumbers ? await out.embedFont(StandardFonts.Helvetica) : null;
+
+  for (let s = 0; s < sheetCount; s++) {
+    const startIdx = s * options.pagesPerSheet;
+    const endIdx = Math.min(startIdx + options.pagesPerSheet, srcPages.length);
+    const sheet = out.addPage([sheetW, sheetH]);
+
+    for (let k = startIdx; k < endIdx; k++) {
+      const slot = k - startIdx;
+      const col = options.order === 'column' ? Math.floor(slot / rows) : slot % cols;
+      const row = options.order === 'column' ? slot % rows : Math.floor(slot / cols);
+
+      const cellX = margin + col * (cellW + gap);
+      // PDF origin is bottom-left, so row 0 starts at top
+      const cellY = margin + footerReserve + (rows - 1 - row) * (cellH + gap);
+
+      const srcPage = srcPages[k];
+      const { width: pw, height: ph } = srcPage.getSize();
+      const embedded = await out.embedPage(srcPage);
+
+      const pad = options.drawBorders ? 3 : 0;
+      const innerW = Math.max(10, cellW - pad * 2);
+      const innerH = Math.max(10, cellH - pad * 2);
+      const scale = Math.min(innerW / pw, innerH / ph);
+      const drawW = pw * scale;
+      const drawH = ph * scale;
+
+      const drawX = cellX + (cellW - drawW) / 2;
+      const drawY = cellY + (cellH - drawH) / 2;
+
+      sheet.drawPage(embedded, {
+        x: drawX,
+        y: drawY,
+        width: drawW,
+        height: drawH,
+      });
+
+      if (options.drawBorders) {
+        sheet.drawRectangle({
+          x: cellX,
+          y: cellY,
+          width: cellW,
+          height: cellH,
+          borderColor: rgb(0.68, 0.7, 0.74),
+          borderWidth: 0.75,
+        });
+      }
+
+      options.onProgress?.(
+        10 + Math.round(((k + 1) / srcPages.length) * 80),
+        `Placing page ${k + 1} of ${srcPages.length}...`
+      );
+    }
+
+    if (font && options.showSheetNumbers) {
+      const label = `Sheet ${s + 1} / ${sheetCount}`;
+      const size = 8.5;
+      const tw = font.widthOfTextAtSize(label, size);
+      sheet.drawText(label, {
+        x: (sheetW - tw) / 2,
+        y: Math.max(8, margin * 0.45),
+        size,
+        font,
+        color: rgb(0.4, 0.42, 0.46),
+      });
+    }
+  }
+
+  options.onProgress?.(94, 'Saving handout PDF...');
+  const bytes = await out.save({ useObjectStreams: true });
+  options.onProgress?.(100, 'Done');
+  return {
+    blob: toBlob(bytes),
+    sheetCount,
+    sourcePageCount: srcPages.length,
+    cols,
+    rows,
+  };
+}
+
 export function suggestPdfFilename(original: string, suffix: string): string {
   return replaceExtension(`${stripExtension(sanitizeFilename(original, 'document'))}_${suffix}`, 'pdf');
 }

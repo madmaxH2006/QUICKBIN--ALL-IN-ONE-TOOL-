@@ -8,6 +8,12 @@ import {
   sanitizeFilename,
 } from '../fileUtils';
 import { cleanTextContent, computeTextMetrics, convertTextCase, deduplicateLines } from '../textUtils';
+import {
+  estimatePasswordEntropy,
+  generatePassphrase,
+  generatePassword,
+  generateToken,
+} from '../securityUtils';
 
 test('sanitizeFilename removes unsafe characters and path traversal', () => {
   assert.equal(sanitizeFilename('../../secret/my:file*name?.pdf'), 'my_file_name_.pdf');
@@ -57,3 +63,49 @@ test('student text utilities compute accurate counts, case transforms, and dedup
   assert.equal(deduped.uniqueCount, 3);
   assert.equal(deduped.removedCount, 2);
 });
+
+test('securityUtils generates unbiased passwords, tokens, UUIDs, and passphrases', () => {
+  const pw = generatePassword({
+    length: 24,
+    uppercase: true,
+    lowercase: true,
+    digits: true,
+    symbols: true,
+    excludeAmbiguous: true,
+  });
+  assert.equal(pw.length, 24);
+  assert.ok(/[A-Z]/.test(pw));
+  assert.ok(/[a-z]/.test(pw));
+  assert.ok(/[0-9]/.test(pw));
+  assert.ok(/[^A-Za-z0-9]/.test(pw));
+  assert.ok(!/[0O1lI]/.test(pw));
+
+  const hex = generateToken({ format: 'hex', bytes: 16, prefix: 'tok_' });
+  assert.ok(/^tok_[0-9a-f]{32}$/.test(hex));
+
+  const b64 = generateToken({ format: 'base64url', bytes: 24 });
+  assert.ok(/^[A-Za-z0-9_-]{32}$/.test(b64));
+
+  const uuid = generateToken({ format: 'uuid', bytes: 16 });
+  assert.ok(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(uuid));
+
+  const phrase = generatePassphrase({
+    words: 5,
+    separator: '-',
+    capitalize: true,
+    includeNumber: true,
+  });
+  assert.equal(phrase.split('-').length, 5);
+  assert.ok(/\d{2}/.test(phrase));
+
+  const strong = estimatePasswordEntropy({
+    length: 20,
+    uppercase: true,
+    lowercase: true,
+    digits: true,
+    symbols: true,
+    excludeAmbiguous: false,
+  });
+  assert.equal(strong.label, 'Very strong');
+});
+

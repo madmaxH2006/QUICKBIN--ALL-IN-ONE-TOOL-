@@ -1,5 +1,7 @@
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { CoffeeCompanionSection } from '../components/CoffeeCompanionSection';
+import { HandoutWhatsNewCallout } from '../components/HandoutWhatsNewCallout';
 import { ToolCard } from '../components/ToolCard';
 import { UniversalDropzone } from '../components/UniversalDropzone';
 import { TOOL_BY_ID, TOOLS } from '../data/tools';
@@ -26,8 +28,45 @@ export function HomePage({
   const pdfHighlight = TOOLS.filter((t) => t.category === 'pdf').slice(0, 8);
   const imageHighlight = TOOLS.filter((t) => t.category === 'image').slice(0, 8);
   const studentHighlight = TOOLS.filter((t) => t.category === 'student').slice(0, 8);
+  const newTools = [
+    'pdf-handout',
+    'signature-cleaner',
+    'passport-photo',
+    'password-generator',
+  ]
+    .map((id) => TOOL_BY_ID[id])
+    .filter(Boolean);
   const recentTools = recentIds.map((id) => TOOL_BY_ID[id]).filter(Boolean).slice(0, 4);
   const favoriteTools = favorites.map((id) => TOOL_BY_ID[id]).filter(Boolean);
+
+  const [handoutHovered, setHandoutHovered] = useState(false);
+  const [handoutPinned, setHandoutPinned] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const cancelCloseTimer = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const openHandoutCallout = () => {
+    cancelCloseTimer();
+    setHandoutHovered(true);
+  };
+
+  const scheduleCloseHandoutCallout = () => {
+    cancelCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setHandoutHovered(false);
+    }, 180);
+  };
+
+  useEffect(() => {
+    return () => cancelCloseTimer();
+  }, []);
+
+  const showHandoutCallout = handoutHovered || handoutPinned;
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
@@ -56,7 +95,7 @@ export function HomePage({
           <span aria-hidden="true">·</span>
           <span>No daily caps</span>
           <span aria-hidden="true">·</span>
-          <span>Built for LPU students &amp; everyday work</span>
+          <span>Built for students &amp; everyday work</span>
         </div>
       </section>
 
@@ -96,6 +135,112 @@ export function HomePage({
               </div>
             </div>
           )}
+        </section>
+      )}
+
+      {/* New tools */}
+      {newTools.length > 0 && (
+        <section className="py-10 border-t border-[#292932]">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+              <h2 className="text-lg font-semibold text-[#F4F4F5]">Just added</h2>
+              <p className="text-xs text-[#92929E] mt-1">
+                Handout grids, signature cleanup, passport photos, and offline password/token generation — also listed under their own sections below.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHandoutPinned((prev) => !prev)}
+              aria-expanded={showHandoutCallout}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B8F36B] hover:text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              {showHandoutCallout ? 'Hide PDF Handout note' : 'Hover PDF Handout Maker: what’s new'}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+            {newTools.map((tool, idx) => {
+              const isHandout = tool.id === 'pdf-handout';
+              const responsiveOrder = isHandout
+                ? 'order-1 sm:order-1 lg:order-1'
+                : idx === 1
+                ? 'order-3 sm:order-2 lg:order-1'
+                : idx === 2
+                ? 'order-4 sm:order-4 lg:order-1'
+                : 'order-5 sm:order-5 lg:order-1';
+              const card = (
+                <ToolCard
+                  tool={tool}
+                  isFavorite={favorites.includes(tool.id)}
+                  onOpen={onOpenTool}
+                  onToggleFavorite={onToggleFavorite}
+                />
+              );
+              if (!isHandout) {
+                return (
+                  <div key={tool.id} className={`${responsiveOrder} flex flex-col [&>*:first-child]:h-full`}>
+                    {card}
+                  </div>
+                );
+              }
+              return (
+                <div
+                  key={tool.id}
+                  onMouseEnter={openHandoutCallout}
+                  onMouseLeave={scheduleCloseHandoutCallout}
+                  onFocus={openHandoutCallout}
+                  onBlur={scheduleCloseHandoutCallout}
+                  className={`${responsiveOrder} relative rounded-lg flex flex-col [&>*:first-child]:h-full transition-all ${
+                    showHandoutCallout
+                      ? 'outline-2 outline-dashed outline-[#9B7BFF]/80 outline-offset-3'
+                      : 'outline-1 outline-dashed outline-[#9B7BFF]/35 outline-offset-2'
+                  }`}
+                >
+                  {card}
+                  {/* Connected marching-dot SVG arrow starting right on the card bottom outline and ending on the callout box top border */}
+                  {showHandoutCallout && (
+                    <svg
+                      viewBox="0 0 80 48"
+                      fill="none"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 -translate-x-1/4 top-[calc(100%+5px)] w-20 h-[49px] overflow-visible z-20"
+                    >
+                      <circle cx="20" cy="0" r="3.5" fill="#B8F36B" />
+                      <circle
+                        cx="20"
+                        cy="0"
+                        r="6.5"
+                        stroke="#B8F36B"
+                        strokeOpacity="0.45"
+                        strokeWidth="1.25"
+                      />
+                      <path
+                        d="M 20 3 C 20 24, 52 20, 56 44"
+                        stroke="#9B7BFF"
+                        strokeWidth="2.25"
+                        strokeLinecap="round"
+                        className="qb-dash-arrow"
+                      />
+                      <path
+                        d="M 48 37 L 56 46 L 63 36"
+                        stroke="#B8F36B"
+                        strokeWidth="2.25"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
+              );
+            })}
+
+            <HandoutWhatsNewCallout
+              open={showHandoutCallout}
+              onOpenTool={() => onOpenTool('pdf-handout')}
+              onKeepOpen={openHandoutCallout}
+              onRelease={scheduleCloseHandoutCallout}
+            />
+          </div>
         </section>
       )}
 

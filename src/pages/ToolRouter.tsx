@@ -1,10 +1,14 @@
 import { ToolLayout } from '../components/ToolLayout';
 import { TOOL_BY_ID } from '../data/tools';
 import { ImageTool } from '../tools/ImageTool';
+import { PassportPhotoTool } from '../tools/PassportPhotoTool';
+import { PasswordGeneratorTool } from '../tools/PasswordGeneratorTool';
 import { PdfConvertTool } from '../tools/PdfConvertTool';
 import { PdfEditTool } from '../tools/PdfEditTool';
+import { PdfHandoutTool } from '../tools/PdfHandoutTool';
 import { PdfOptimizeTool } from '../tools/PdfOptimizeTool';
 import { PdfOrgTool } from '../tools/PdfOrgTool';
+import { SignatureCleanerTool } from '../tools/SignatureCleanerTool';
 import { StudentTool } from '../tools/StudentTool';
 import type { RouteState, WorkspaceFile } from '../types';
 
@@ -132,6 +136,44 @@ export function ToolRouter({
         onHandoff={onHandoff}
       />
     );
+  } else if (ws === 'pdf-handout') {
+    body = (
+      <PdfHandoutTool
+        key={tool.id}
+        tool={tool}
+        files={files}
+        onAddFiles={onAddFiles}
+        onRemoveFile={onRemoveFile}
+        onClearAll={onClearAll}
+        onHandoff={onHandoff}
+      />
+    );
+  } else if (ws === 'img-signature-clean') {
+    body = (
+      <SignatureCleanerTool
+        key={tool.id}
+        tool={tool}
+        files={files}
+        onAddFiles={onAddFiles}
+        onRemoveFile={onRemoveFile}
+        onClearAll={onClearAll}
+        onHandoff={onHandoff}
+      />
+    );
+  } else if (ws === 'img-passport') {
+    body = (
+      <PassportPhotoTool
+        key={tool.id}
+        tool={tool}
+        files={files}
+        onAddFiles={onAddFiles}
+        onRemoveFile={onRemoveFile}
+        onClearAll={onClearAll}
+        onHandoff={onHandoff}
+      />
+    );
+  } else if (ws === 'student-password') {
+    body = <PasswordGeneratorTool key={tool.id} />;
   } else if (ws.startsWith('img-')) {
     body = (
       <ImageTool
