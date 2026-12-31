@@ -50,3 +50,12 @@ A free, privacy-first browser utility toolbox built for university students (esp
   - `OCR Text Extractor` runs locally via `tesseract.js`; on first use it downloads English language data (~10–15 MB) from a public CDN while keeping your file on your device.
   - `Redact PDF` and `Balanced/Strong Compress PDF` flatten pages to raster pixels so hidden text cannot be copied or recovered after redaction.
 - **Local storage**: Only favorites and recently used tool IDs are stored in `localStorage`.
+
+<h1 align="center">WHAT'S NEW ?</h1>
+
+**Updated:** December 31, 2026
+
+- **PDF Handout Maker** *(PDF Tools → Organization)* — Place 2, 4, 6, or 9 pages onto a single printable A4 or Letter sheet with custom margins, borders, page order, and optional sheet numbers to cut note printing costs by up to 75% (4-up) or 89% (9-up) while keeping vector text sharp.
+- **Signature Background Cleaner** *(Image Tools)* — Remove gray paper shadows from handwritten signature photos with auto/manual thresholding, stroke softness, ink color options (Black, Blue, Navy, or Original), auto-trim, and transparent PNG or white JPG/PNG export — ready to hand straight off to **Sign PDF**.
+- **Passport / ID Photo Maker** *(Image Tools)* — Crop portraits to exact 300 DPI presets (India/Passport `35×45 mm`, Exam/Admit Card, US Visa `2×2 in`, Stamp, or Square) with drag-to-align guides, and export a single photo or a tiled `4×6 in` / `A4` print sheet with cut lines.
+- **Password & Token Generator** *(Student Tools)* — Generate strong passwords, Hex/Base64URL/Alphanumeric API tokens, UUID v4 IDs, and memorable passphrases completely offline using the browser Web Crypto API (`crypto.getRandomValues`) with live entropy strength estimates.
