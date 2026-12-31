@@ -18,420 +18,392 @@ export type CalloutToolId =
   | 'password-generator';
 
 interface HandoutWhatsNewCalloutProps {
-  activeTool: CalloutToolId | null;
+  toolId: CalloutToolId;
   onOpenTool: (toolId: CalloutToolId) => void;
-  onKeepOpen: () => void;
-  onRelease: () => void;
 }
 
-const CALLOUT_ORDER_BY_TOOL: Record<CalloutToolId, string> = {
-  'pdf-handout': 'order-2 sm:order-3 lg:order-2',
-  'unlock-pdf': 'order-4 sm:order-3 lg:order-2',
-  'signature-cleaner': 'order-6 sm:order-6 lg:order-2',
-  'passport-photo': 'order-8 sm:order-6 lg:order-2',
-  'password-generator': 'order-10 sm:order-8 lg:order-2',
-};
-
 /**
- * Animated dotted-line margin callout anchored beneath the active card row in "Just added".
- * Renders tailored info and a miniature visual preview for every tool in the row.
+ * Inline explanation panel rendered beside the hovered/active tool card
+ * inside the expanding "Just added" shelf row.
  */
 export function HandoutWhatsNewCallout({
-  activeTool,
+  toolId,
   onOpenTool,
-  onKeepOpen,
-  onRelease,
 }: HandoutWhatsNewCalloutProps) {
-  const open = activeTool !== null;
-  const orderClass = activeTool
-    ? CALLOUT_ORDER_BY_TOOL[activeTool]
-    : 'order-2 sm:order-3 lg:order-2';
-
   return (
     <div
-      className={`col-span-full ${orderClass} transition-all duration-300 ease-out overflow-hidden ${
-        open
-          ? 'max-h-[480px] opacity-100 pt-10 px-1 pb-1'
-          : 'max-h-0 opacity-0 pt-0 px-1 pb-0 pointer-events-none'
-      }`}
-      onMouseEnter={onKeepOpen}
-      onMouseLeave={onRelease}
-      aria-hidden={!open}
+      key={toolId}
+      className="qb-side-detail flex-1 min-w-0 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-3 pt-4 lg:pt-0 lg:pl-1 border-t lg:border-t-0 border-dashed border-[#292932]"
     >
-      {/* Dotted margin annotation box */}
-      <div
-        key={activeTool ?? 'closed'}
-        className={`relative rounded-lg border-2 border-dashed border-[#9B7BFF]/75 bg-[#131318]/95 p-5 sm:p-6 ${
-          open ? 'qb-callout-panel' : ''
-        }`}
+      {/* Horizontal animated marching-dot SVG arrow pointing right into the explanation */}
+      <svg
+        viewBox="0 0 46 28"
+        fill="none"
+        aria-hidden="true"
+        className="hidden lg:block w-11 h-7 shrink-0 overflow-visible"
       >
-        {/* Corner drafting dots for notebook-margin look */}
-        <span
-          className="w-2 h-2 rounded-full bg-[#B8F36B] absolute -top-1 -left-1"
-          aria-hidden="true"
+        <circle cx="4" cy="14" r="3" fill="#B8F36B" />
+        <circle
+          cx="4"
+          cy="14"
+          r="5.5"
+          stroke="#B8F36B"
+          strokeOpacity="0.45"
+          strokeWidth="1.2"
         />
-        <span
-          className="w-2 h-2 rounded-full bg-[#9B7BFF] absolute -top-1 -right-1"
-          aria-hidden="true"
+        <path
+          d="M 8 14 C 20 8, 28 20, 39 14"
+          stroke="#9B7BFF"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          className="qb-dash-arrow"
         />
-        <span
-          className="w-2 h-2 rounded-full bg-[#9B7BFF] absolute -bottom-1 -left-1"
-          aria-hidden="true"
+        <path
+          d="M 34 8 L 42 14 L 34 20"
+          stroke="#B8F36B"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        <span
-          className="w-2 h-2 rounded-full bg-[#B8F36B] absolute -bottom-1 -right-1"
-          aria-hidden="true"
-        />
+      </svg>
 
-        {activeTool === 'unlock-pdf' && (
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
-                  New updated tool
-                </span>
-                <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
-                <span className="text-[#F4F4F5] font-medium">Unlock PDF</span>
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-[#F4F4F5] leading-snug">
-                Remove PDF open passwords or print/copy locks in seconds — completely offline.
-              </h3>
-              <p className="text-xs sm:text-sm text-[#92929E] leading-relaxed">
-                Drop a password-protected PDF, enter its password once, and save a clean copy that opens without asking again. Permission-only locks are cleared automatically with no password required — and your file and password never leave your browser.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-xs text-[#B8F36B] font-medium">
-                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Supports RC4 &amp; AES PDFs · password cleared right after unlock</span>
-                </div>
-                <button
-                  type="button"
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => onOpenTool('unlock-pdf')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
-                >
-                  Open Unlock PDF
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <div className="shrink-0 flex flex-col items-center gap-2 self-start md:self-center">
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col items-center gap-1">
-                  <div className="w-14 h-16 rounded-md border border-[#393946] bg-[#191920] flex flex-col items-center justify-center gap-1">
-                    <Lock className="w-5 h-5 text-[#F4D35E]" aria-hidden="true" />
-                    <span className="text-[9px] font-mono text-[#92929E]">••••</span>
-                  </div>
-                  <span className="text-[10px] font-mono text-[#6E6E7A]">Locked</span>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[#B8F36B]" aria-hidden="true" />
-                <div className="flex flex-col items-center gap-1">
-                  <div className="qb-cell-anim w-14 h-16 rounded-md border border-dashed border-[#B8F36B]/75 bg-[#B8F36B]/10 flex flex-col items-center justify-center gap-1 shadow-md">
-                    <Unlock className="w-5 h-5 text-[#B8F36B]" aria-hidden="true" />
-                    <span className="text-[9px] font-mono text-[#B8F36B] font-semibold">OPEN</span>
-                  </div>
-                  <span className="text-[10px] font-mono text-[#B8F36B] font-medium">
-                    Unlocked
-                  </span>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono text-[#92929E]">
-                0 B uploaded · browser-only
+      {toolId === 'pdf-handout' && (
+        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-2 min-w-0 max-w-md">
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
+                What&apos;s new
               </span>
+              <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
+              <span className="text-[#92929E] truncate">N-up printable sheets</span>
+            </div>
+            <h3 className="text-[15px] font-bold text-[#F4F4F5] leading-snug">
+              Print 2, 4, 6, or 9 pages on one sheet and cut printing costs.
+            </h3>
+            <p className="text-xs text-[#92929E] leading-relaxed line-clamp-3">
+              Pack lecture slides onto crisp A4 or Letter grids with margins, thin borders, row/column order, and sheet numbers. Vector text stays razor-sharp and local.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-[11px] text-[#B8F36B] font-medium">
+                <Banknote className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Saves up to 75% (4-up) or 89% (9-up)</span>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenTool('pdf-handout');
+                }}
+                className="lg:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
+              >
+                Open tool
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
             </div>
           </div>
-        )}
 
-        {activeTool === 'signature-cleaner' && (
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
-                  New updated tool
-                </span>
-                <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
-                <span className="text-[#F4F4F5] font-medium">Signature Background Cleaner</span>
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-[#F4F4F5] leading-snug">
-                Turn a phone photo of your signature into a crisp transparent PNG in one click.
-              </h3>
-              <p className="text-xs sm:text-sm text-[#92929E] leading-relaxed">
-                Automatically removes gray paper shadows from handwritten signatures, lets you recolor ink to pure black, royal blue, or dark navy, trims extra whitespace, and hands the finished signature straight off to Sign PDF or exam forms.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-xs text-[#B8F36B] font-medium">
-                  <PenLine className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Auto shadow removal · Transparent PNG or crisp white JPG</span>
+          <div className="hidden xl:flex shrink-0 flex-col items-center gap-1.5 pr-1">
+            <div className="flex items-center gap-2.5">
+              <div className="flex flex-col items-center gap-1">
+                <div className="relative w-10 h-12">
+                  {[3, 2, 1, 0].map((idx) => (
+                    <div
+                      key={idx}
+                      className="absolute inset-0 rounded-[2px] border border-[#393946] bg-[#191920] flex items-center justify-center text-[8px] font-mono text-[#92929E]"
+                      style={{
+                        transform: `translate(${idx * 1.5}px, ${-idx * 1.5}px)`,
+                      }}
+                    >
+                      {idx === 0 ? '4 pgs' : ''}
+                    </div>
+                  ))}
                 </div>
-                <button
-                  type="button"
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => onOpenTool('signature-cleaner')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
-                >
-                  Open Signature Cleaner
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+                <span className="text-[9px] font-mono text-[#6E6E7A]">Before</span>
+              </div>
+              <ArrowRight className="w-3.5 h-3.5 text-[#B8F36B]" aria-hidden="true" />
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-14 h-[72px] rounded-[3px] border border-dashed border-[#9B7BFF]/80 bg-[#F4F4F5] p-1 grid grid-cols-2 grid-rows-2 gap-0.5 shadow-md">
+                  {[1, 2, 3, 4].map((n, i) => (
+                    <div
+                      key={n}
+                      className="qb-cell-anim rounded-[1px] bg-[#E5E7EB] border border-[#92929E]/60 flex items-center justify-center text-[8px] font-mono font-semibold text-[#18181B]"
+                      style={{ animationDelay: `${80 + i * 55}ms` }}
+                    >
+                      p{n}
+                    </div>
+                  ))}
+                </div>
+                <span className="text-[9px] font-mono text-[#B8F36B] font-medium">1 sheet</span>
               </div>
             </div>
+            <div className="inline-flex items-center gap-1 text-[9px] font-mono text-[#92929E]">
+              <Grid2x2 className="w-2.5 h-2.5 text-[#9B7BFF]" aria-hidden="true" />
+              <span>2 / 4 / 6 / 9-up</span>
+            </div>
+          </div>
+        </div>
+      )}
 
-            <div className="shrink-0 flex flex-col items-center gap-2 self-start md:self-center">
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col items-center gap-1">
-                  <div className="w-20 h-14 rounded-md border border-[#393946] bg-[#9E9EA8] flex items-center justify-center p-2 shadow-inner">
-                    <svg viewBox="0 0 80 28" className="w-full h-7" aria-hidden="true">
-                      <path
-                        d="M 4 20 C 12 4, 20 22, 28 12 C 36 4, 42 22, 52 14 C 60 7, 68 18, 76 11"
-                        fill="none"
-                        stroke="#3F3F46"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </div>
-                  <span className="text-[10px] font-mono text-[#6E6E7A]">Paper photo</span>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[#B8F36B]" aria-hidden="true" />
-                <div className="flex flex-col items-center gap-1">
-                  <div
-                    className="qb-cell-anim w-20 h-14 rounded-md border border-dashed border-[#9B7BFF]/80 flex items-center justify-center p-2"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(45deg, #27272A 25%, transparent 25%), linear-gradient(-45deg, #27272A 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #27272A 75%), linear-gradient(-45deg, transparent 75%, #27272A 75%)',
-                      backgroundSize: '10px 10px',
-                      backgroundPosition: '0 0, 0 5px, 5px -5px, -5px 0px',
-                      backgroundColor: '#18181B',
-                    }}
-                  >
-                    <svg viewBox="0 0 80 28" className="w-full h-7" aria-hidden="true">
-                      <path
-                        d="M 4 20 C 12 4, 20 22, 28 12 C 36 4, 42 22, 52 14 C 60 7, 68 18, 76 11"
-                        fill="none"
-                        stroke="#B8F36B"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </div>
-                  <span className="text-[10px] font-mono text-[#B8F36B] font-medium">
-                    Clean PNG
-                  </span>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono text-[#92929E]">
-                One-click handoff to Sign PDF
+      {toolId === 'unlock-pdf' && (
+        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-2 min-w-0 max-w-md">
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
+                What&apos;s new
               </span>
+              <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
+              <span className="text-[#92929E] truncate">Local decryption</span>
+            </div>
+            <h3 className="text-[15px] font-bold text-[#F4F4F5] leading-snug">
+              Remove PDF open passwords or print/copy locks in seconds.
+            </h3>
+            <p className="text-xs text-[#92929E] leading-relaxed line-clamp-3">
+              Enter a password once to save a copy that opens without one. Permission-only locks clear automatically without a password — never uploaded anywhere.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-[11px] text-[#B8F36B] font-medium">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>RC4 &amp; AES · password cleared right after</span>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenTool('unlock-pdf');
+                }}
+                className="lg:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
+              >
+                Open tool
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
             </div>
           </div>
-        )}
 
-        {activeTool === 'passport-photo' && (
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
-                  New updated tool
-                </span>
-                <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
-                <span className="text-[#F4F4F5] font-medium">Passport / ID Photo Maker</span>
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-[#F4F4F5] leading-snug">
-                Exact 300 DPI exam &amp; passport sizes — or a printable photo sheet ready to cut.
-              </h3>
-              <p className="text-xs sm:text-sm text-[#92929E] leading-relaxed">
-                Drag and zoom your portrait inside head &amp; eye alignment guides for India/Passport (35×45 mm), Exam Admit Card, US Visa (2×2 in), Stamp, or Square presets. Export one JPG sized for portals or tile multiple copies onto a 4×6 in / A4 print sheet with scissor cut lines.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-xs text-[#B8F36B] font-medium">
-                  <UserSquare2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Skip studio fees · tile copies on 4×6 or A4 sheet at 300 DPI</span>
+          <div className="hidden xl:flex shrink-0 flex-col items-center gap-1.5 pr-1">
+            <div className="flex items-center gap-2.5">
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-12 h-14 rounded-md border border-[#393946] bg-[#191920] flex flex-col items-center justify-center gap-1">
+                  <Lock className="w-4 h-4 text-[#F4D35E]" aria-hidden="true" />
+                  <span className="text-[8px] font-mono text-[#92929E]">••••</span>
                 </div>
-                <button
-                  type="button"
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => onOpenTool('passport-photo')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
-                >
-                  Open Passport Photo Maker
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+                <span className="text-[9px] font-mono text-[#6E6E7A]">Locked</span>
+              </div>
+              <ArrowRight className="w-3.5 h-3.5 text-[#B8F36B]" aria-hidden="true" />
+              <div className="flex flex-col items-center gap-1">
+                <div className="qb-cell-anim w-12 h-14 rounded-md border border-dashed border-[#B8F36B]/75 bg-[#B8F36B]/10 flex flex-col items-center justify-center gap-1">
+                  <Unlock className="w-4 h-4 text-[#B8F36B]" aria-hidden="true" />
+                  <span className="text-[8px] font-mono text-[#B8F36B] font-semibold">OPEN</span>
+                </div>
+                <span className="text-[9px] font-mono text-[#B8F36B] font-medium">Unlocked</span>
               </div>
             </div>
+            <span className="text-[9px] font-mono text-[#92929E]">0 B uploaded</span>
+          </div>
+        </div>
+      )}
 
-            <div className="shrink-0 flex flex-col items-center gap-2 self-start md:self-center">
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col items-center gap-1">
-                  <div className="relative w-12 h-16 rounded border border-[#9B7BFF]/70 bg-[#191920] flex flex-col items-center justify-center overflow-hidden">
-                    <div className="w-4 h-4 rounded-full bg-[#C4B0FF]/80 mb-0.5" />
-                    <div className="w-7 h-5 rounded-t-full bg-[#9B7BFF]/70" />
-                    <div className="absolute inset-x-0 top-[42%] border-t border-dashed border-[#B8F36B]/80" />
-                  </div>
-                  <span className="text-[10px] font-mono text-[#6E6E7A]">35×45 mm</span>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[#B8F36B]" aria-hidden="true" />
-                <div className="flex flex-col items-center gap-1">
-                  <div className="w-20 h-16 rounded-[3px] border border-dashed border-[#9B7BFF]/80 bg-[#F4F4F5] p-1 grid grid-cols-3 grid-rows-2 gap-1">
-                    {[1, 2, 3, 4, 5, 6].map((n, i) => (
-                      <div
-                        key={n}
-                        className="qb-cell-anim rounded-[1px] border border-dashed border-[#92929E]/70 bg-[#E5E7EB] flex flex-col items-center justify-end overflow-hidden"
-                        style={{ animationDelay: `${80 + i * 50}ms` }}
-                      >
-                        <div className="w-2 h-2 rounded-full bg-[#6E6E7A]/70 mb-[1px]" />
-                        <div className="w-3.5 h-2 rounded-t-full bg-[#393946]/80" />
-                      </div>
-                    ))}
-                  </div>
-                  <span className="text-[10px] font-mono text-[#B8F36B] font-medium">
-                    Print sheet
-                  </span>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono text-[#92929E]">
-                Single photo or cut-line grid
+      {toolId === 'signature-cleaner' && (
+        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-2 min-w-0 max-w-md">
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
+                What&apos;s new
               </span>
+              <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
+              <span className="text-[#92929E] truncate">Transparent PNG export</span>
+            </div>
+            <h3 className="text-[15px] font-bold text-[#F4F4F5] leading-snug">
+              Turn a phone photo of your signature into a crisp transparent PNG.
+            </h3>
+            <p className="text-xs text-[#92929E] leading-relaxed line-clamp-3">
+              Removes gray paper shadows automatically, recolors ink to black, blue, or navy, trims extra whitespace, and hands off straight to Sign PDF.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-[11px] text-[#B8F36B] font-medium">
+                <PenLine className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Auto shadow removal · Transparent or white JPG</span>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenTool('signature-cleaner');
+                }}
+                className="lg:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
+              >
+                Open tool
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
             </div>
           </div>
-        )}
 
-        {activeTool === 'password-generator' && (
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
-                  New updated tool
-                </span>
-                <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
-                <span className="text-[#F4F4F5] font-medium">Password &amp; Token Generator</span>
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-[#F4F4F5] leading-snug">
-                Generate unguessable passwords, API keys, UUIDs, and passphrases — zero tracking.
-              </h3>
-              <p className="text-xs sm:text-sm text-[#92929E] leading-relaxed">
-                Uses your browser&apos;s Web Crypto API (<code className="font-mono text-[#F4F4F5]">crypto.getRandomValues</code>) with rejection sampling for unbiased randomness. Generate single or batch secrets in Hex, Base64URL, Alphanumeric, UUID v4, or easy-to-type word passphrases with live entropy strength.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-xs text-[#B8F36B] font-medium">
-                  <KeyRound className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Nothing logged, stored, or sent over the network</span>
+          <div className="hidden xl:flex shrink-0 flex-col items-center gap-1.5 pr-1">
+            <div className="flex items-center gap-2">
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-16 h-12 rounded-md border border-[#393946] bg-[#9E9EA8] flex items-center justify-center p-1.5 shadow-inner">
+                  <svg viewBox="0 0 80 28" className="w-full h-6" aria-hidden="true">
+                    <path
+                      d="M 4 20 C 12 4, 20 22, 28 12 C 36 4, 42 22, 52 14 C 60 7, 68 18, 76 11"
+                      fill="none"
+                      stroke="#3F3F46"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
                 </div>
-                <button
-                  type="button"
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => onOpenTool('password-generator')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
+                <span className="text-[9px] font-mono text-[#6E6E7A]">Paper photo</span>
+              </div>
+              <ArrowRight className="w-3.5 h-3.5 text-[#B8F36B]" aria-hidden="true" />
+              <div className="flex flex-col items-center gap-1">
+                <div
+                  className="qb-cell-anim w-16 h-12 rounded-md border border-dashed border-[#9B7BFF]/80 flex items-center justify-center p-1.5"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(45deg, #27272A 25%, transparent 25%), linear-gradient(-45deg, #27272A 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #27272A 75%), linear-gradient(-45deg, transparent 75%, #27272A 75%)',
+                    backgroundSize: '8px 8px',
+                    backgroundPosition: '0 0, 0 4px, 4px -4px, -4px 0px',
+                    backgroundColor: '#18181B',
+                  }}
                 >
-                  Open Generator
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+                  <svg viewBox="0 0 80 28" className="w-full h-6" aria-hidden="true">
+                    <path
+                      d="M 4 20 C 12 4, 20 22, 28 12 C 36 4, 42 22, 52 14 C 60 7, 68 18, 76 11"
+                      fill="none"
+                      stroke="#B8F36B"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+                <span className="text-[9px] font-mono text-[#B8F36B] font-medium">Clean PNG</span>
               </div>
             </div>
+            <span className="text-[9px] font-mono text-[#92929E]">Handoff to Sign PDF</span>
+          </div>
+        </div>
+      )}
 
-            <div className="shrink-0 flex flex-col items-center gap-2 self-start md:self-center">
-              <div className="qb-cell-anim rounded-lg border border-dashed border-[#B8F36B]/65 bg-[#0B0B0D] px-4 py-3 space-y-2 min-w-[200px]">
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#92929E]">
-                  <span>Web Crypto</span>
-                  <span className="text-[#B8F36B]">~118 bits</span>
-                </div>
-                <p className="font-mono text-sm tracking-wider text-[#B8F36B] font-semibold">
-                  K9#mP2·xQ7!v
-                </p>
-                <div className="h-1.5 rounded-full bg-[#191920] overflow-hidden">
-                  <div className="h-full w-[92%] bg-[#B8F36B]" />
-                </div>
-              </div>
-              <span className="text-[10px] font-mono text-[#92929E]">
-                Password · Token · UUID · Phrase
+      {toolId === 'passport-photo' && (
+        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-2 min-w-0 max-w-md">
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
+                What&apos;s new
               </span>
+              <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
+              <span className="text-[#92929E] truncate">300 DPI print presets</span>
+            </div>
+            <h3 className="text-[15px] font-bold text-[#F4F4F5] leading-snug">
+              Exact exam &amp; passport sizes — or a printable photo sheet to cut.
+            </h3>
+            <p className="text-xs text-[#92929E] leading-relaxed line-clamp-3">
+              Drag and zoom with head/eye guides for India/Passport (35×45 mm), Exam Admit Card, US Visa (2×2 in), or Square. Tile onto 4×6 in or A4 with cut lines.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-[11px] text-[#B8F36B] font-medium">
+                <UserSquare2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Single photo or 4×6 / A4 sheet at 300 DPI</span>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenTool('passport-photo');
+                }}
+                className="lg:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
+              >
+                Open tool
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
             </div>
           </div>
-        )}
 
-        {(activeTool === 'pdf-handout' || activeTool === null) && (
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
-                  New updated tool
-                </span>
-                <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
-                <span className="text-[#F4F4F5] font-medium">PDF Handout Maker</span>
+          <div className="hidden xl:flex shrink-0 flex-col items-center gap-1.5 pr-1">
+            <div className="flex items-center gap-2">
+              <div className="flex flex-col items-center gap-1">
+                <div className="relative w-11 h-14 rounded border border-[#9B7BFF]/70 bg-[#191920] flex flex-col items-center justify-center overflow-hidden">
+                  <div className="w-3.5 h-3.5 rounded-full bg-[#C4B0FF]/80 mb-0.5" />
+                  <div className="w-6 h-4 rounded-t-full bg-[#9B7BFF]/70" />
+                  <div className="absolute inset-x-0 top-[42%] border-t border-dashed border-[#B8F36B]/80" />
+                </div>
+                <span className="text-[9px] font-mono text-[#6E6E7A]">35×45</span>
               </div>
+              <ArrowRight className="w-3.5 h-3.5 text-[#B8F36B]" aria-hidden="true" />
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-16 h-14 rounded-[3px] border border-dashed border-[#9B7BFF]/80 bg-[#F4F4F5] p-1 grid grid-cols-3 grid-rows-2 gap-0.5">
+                  {[1, 2, 3, 4, 5, 6].map((n, i) => (
+                    <div
+                      key={n}
+                      className="qb-cell-anim rounded-[1px] border border-dashed border-[#92929E]/70 bg-[#E5E7EB] flex flex-col items-center justify-end overflow-hidden"
+                      style={{ animationDelay: `${60 + i * 45}ms` }}
+                    >
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#6E6E7A]/70 mb-[1px]" />
+                      <div className="w-3 h-1.5 rounded-t-full bg-[#393946]/80" />
+                    </div>
+                  ))}
+                </div>
+                <span className="text-[9px] font-mono text-[#B8F36B] font-medium">Sheet</span>
+              </div>
+            </div>
+            <span className="text-[9px] font-mono text-[#92929E]">With cut lines</span>
+          </div>
+        </div>
+      )}
 
-              <h3 className="text-base sm:text-lg font-bold text-[#F4F4F5] leading-snug">
-                Print 2, 4, 6, or 9 pages on a single sheet — and save real money on note printing.
-              </h3>
+      {toolId === 'password-generator' && (
+        <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-2 min-w-0 max-w-md">
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <span className="text-[#9B7BFF] uppercase tracking-wider font-semibold">
+                What&apos;s new
+              </span>
+              <span className="text-[#6E6E7A]" aria-hidden="true">·</span>
+              <span className="text-[#92929E] truncate">Offline Web Crypto</span>
+            </div>
+            <h3 className="text-[15px] font-bold text-[#F4F4F5] leading-snug">
+              Generate unguessable passwords, API keys, UUIDs, and passphrases.
+            </h3>
+            <p className="text-xs text-[#92929E] leading-relaxed line-clamp-3">
+              Powered by <code className="font-mono text-[#F4F4F5]">crypto.getRandomValues</code> with rejection sampling. Generate single or batch secrets in Hex, Base64URL, UUID v4, or word passphrases with live entropy.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-[11px] text-[#B8F36B] font-medium">
+                <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Nothing logged, stored, or sent online</span>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenTool('password-generator');
+                }}
+                className="lg:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
+              >
+                Open tool
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
 
-              <p className="text-xs sm:text-sm text-[#92929E] leading-relaxed">
-                Instead of paying to print every lecture slide on its own sheet, pack them cleanly onto crisp A4 or Letter handout grids with custom margins, thin borders, row/column order, and optional sheet numbers. Vector text stays razor-sharp and nothing ever leaves your browser.
+          <div className="hidden xl:flex shrink-0 flex-col items-center gap-1.5 pr-1">
+            <div className="qb-cell-anim rounded-lg border border-dashed border-[#B8F36B]/65 bg-[#0B0B0D] px-3.5 py-2.5 space-y-1.5 w-[166px]">
+              <div className="flex items-center justify-between text-[9px] font-mono text-[#92929E]">
+                <span>Web Crypto</span>
+                <span className="text-[#B8F36B]">~118 bits</span>
+              </div>
+              <p className="font-mono text-xs tracking-wider text-[#B8F36B] font-semibold">
+                K9#mP2·xQ7!v
               </p>
-
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-dashed border-[#B8F36B]/55 bg-[#B8F36B]/10 text-xs text-[#B8F36B] font-medium">
-                  <Banknote className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Cuts note printing costs by up to 75% (4-up) or 89% (9-up)</span>
-                </div>
-                <button
-                  type="button"
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => onOpenTool('pdf-handout')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F5] hover:text-[#9B7BFF] transition-colors cursor-pointer"
-                >
-                  Open PDF Handout Maker
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+              <div className="h-1.5 rounded-full bg-[#191920] overflow-hidden">
+                <div className="h-full w-[92%] bg-[#B8F36B]" />
               </div>
             </div>
-
-            <div className="shrink-0 flex flex-col items-center gap-2 self-start md:self-center">
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col items-center gap-1">
-                  <div className="relative w-11 h-14">
-                    {[3, 2, 1, 0].map((idx) => (
-                      <div
-                        key={idx}
-                        className="absolute inset-0 rounded-[2px] border border-[#393946] bg-[#191920] flex items-center justify-center text-[9px] font-mono text-[#92929E]"
-                        style={{
-                          transform: `translate(${idx * 2}px, ${-idx * 2}px)`,
-                        }}
-                      >
-                        {idx === 0 ? '4 pgs' : ''}
-                      </div>
-                    ))}
-                  </div>
-                  <span className="text-[10px] font-mono text-[#6E6E7A]">Before</span>
-                </div>
-
-                <ArrowRight className="w-4 h-4 text-[#B8F36B]" aria-hidden="true" />
-
-                <div className="flex flex-col items-center gap-1">
-                  <div className="w-16 h-20 rounded-[3px] border border-dashed border-[#9B7BFF]/80 bg-[#F4F4F5] p-1.5 grid grid-cols-2 grid-rows-2 gap-1 shadow-md">
-                    {[1, 2, 3, 4].map((n, i) => (
-                      <div
-                        key={n}
-                        className={`rounded-[1px] bg-[#E5E7EB] border border-[#92929E]/60 flex items-center justify-center text-[9px] font-mono font-semibold text-[#18181B] ${
-                          open ? 'qb-cell-anim' : ''
-                        }`}
-                        style={{ animationDelay: `${120 + i * 75}ms` }}
-                      >
-                        p{n}
-                      </div>
-                    ))}
-                  </div>
-                  <span className="text-[10px] font-mono text-[#B8F36B] font-medium">
-                    1 sheet
-                  </span>
-                </div>
-              </div>
-              <div className="inline-flex items-center gap-1 text-[10px] font-mono text-[#92929E]">
-                <Grid2x2 className="w-3 h-3 text-[#9B7BFF]" aria-hidden="true" />
-                <span>2 / 4 / 6 / 9-up layouts</span>
-              </div>
-            </div>
+            <span className="text-[9px] font-mono text-[#92929E]">
+              Password · Token · UUID
+            </span>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
