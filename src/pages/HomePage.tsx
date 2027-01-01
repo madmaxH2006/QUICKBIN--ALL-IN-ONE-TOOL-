@@ -85,7 +85,7 @@ export function HomePage({
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
       {/* Hero section */}
       <section className="pt-12 sm:pt-16 pb-12 sm:pb-16">
-        <div className="max-w-3xl mb-8 sm:mb-10">
+        <div className="max-w-3xl mb-14 sm:mb-14">
           <p className="text-xs font-medium text-[#B8F36B] mb-3">
             Free forever · No login · Runs locally in your browser
           </p>

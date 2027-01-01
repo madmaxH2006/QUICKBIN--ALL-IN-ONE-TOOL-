@@ -4,6 +4,7 @@ import { getRecommendedToolsForFiles } from '../data/tools';
 import { createWorkspaceFile, formatBytes, revokeWorkspaceFiles } from '../lib/fileUtils';
 import type { ToolDefinition, WorkspaceFile } from '../types';
 import { ToolIcon } from './icons';
+import { DropzoneOfflineTab } from './PWAInstallButton';
 
 interface UniversalDropzoneProps {
   onLaunchToolWithFiles: (toolId: string, files: WorkspaceFile[]) => void;
@@ -139,29 +140,32 @@ export function UniversalDropzone({ onLaunchToolWithFiles }: UniversalDropzonePr
 
   return (
     <div className="space-y-4">
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={(e) => {
-          e.preventDefault();
-          if (e.currentTarget === e.target) setDragging(false);
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          if (e.dataTransfer.files?.length) {
-            void ingestFiles(e.dataTransfer.files);
-          }
-        }}
-        aria-label="Drop your files here or choose files"
-        className={`group w-full rounded-2xl border p-6 sm:p-8 lg:p-9 transition-colors ${
-          dragging
-            ? 'border-[#9B7BFF] bg-[#191920]'
-            : 'border-[#292932] bg-[#131318] hover:border-[#393946]'
-        }`}
-      >
+      <div className="relative pt-1">
+        <DropzoneOfflineTab />
+
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            if (e.currentTarget === e.target) setDragging(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            if (e.dataTransfer.files?.length) {
+              void ingestFiles(e.dataTransfer.files);
+            }
+          }}
+          aria-label="Drop your files here or choose files"
+          className={`group relative z-10 w-full rounded-2xl border p-6 sm:p-8 lg:p-9 transition-colors ${
+            dragging
+              ? 'border-[#9B7BFF] bg-[#191920]'
+              : 'border-[#292932] bg-[#131318] hover:border-[#393946]'
+          }`}
+        >
         <input
           ref={inputRef}
           type="file"
@@ -256,11 +260,12 @@ export function UniversalDropzone({ onLaunchToolWithFiles }: UniversalDropzonePr
           </div>
         </div>
 
-        {pasteNotice && (
-          <p className="mt-3 text-xs text-[#F4D35E]" role="status" aria-live="polite">
-            {pasteNotice}
-          </p>
-        )}
+          {pasteNotice && (
+            <p className="mt-3 text-xs text-[#F4D35E]" role="status" aria-live="polite">
+              {pasteNotice}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Detected file tray + recommended tool picker */}
